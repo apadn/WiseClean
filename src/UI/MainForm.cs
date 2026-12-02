@@ -89,26 +89,22 @@ namespace WiseClean.UI
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            // 在这里取到真实 DPI（句柄未创建时拿到的是 96，会导致高分屏布局错误）
-            Theme.S = Math.Max(0.8f, (float)DeviceDpi / 96f);
-
-            // 测试用：可用环境变量 WISE_DPI 强制指定缩放，便于在低分屏上验证高分屏布局
-            try
+            // Theme.S 已在 Program.Main 里按系统 DPI 算好，这里只做窗口级校正。
+            // 若 WISE_DPI 指定了模拟缩放，则以它为准，不用真实 DPI 覆盖。
+            if (Environment.GetEnvironmentVariable("WISE_DPI") == null)
             {
-                string force = Environment.GetEnvironmentVariable("WISE_DPI");
-                if (!string.IsNullOrEmpty(force))
+                uint dpi = GetDpiForWindow(Handle);
+                float f = Math.Max(0.8f, (float)dpi / 96f);
+                if (Math.Abs(f - Theme.S) > 0.02f)
                 {
-                    float v = float.Parse(force, System.Globalization.NumberStyles.Float,
-                        System.Globalization.CultureInfo.InvariantCulture);
-                    if (v >= 0.5f && v <= 5f) Theme.S = v;
+                    Theme.S = f;
+                    ApplyScale();
                 }
             }
-            catch { }
 
             ClientSize = new Size(Theme.Sx(1220), Theme.Sx(780));
             MinimumSize = new Size(Theme.Sx(1060), Theme.Sx(700));
-            LayoutWindowButtons();
-            LayoutOverlay();
+            ApplyScale();
 
             try
             {
@@ -117,7 +113,32 @@ namespace WiseClean.UI
                 DwmSetWindowAttribute(Handle, 19, ref dark, 4);
             }
             catch { }
+        }
 
+        /// <summary>缩放变化后重排全部区域，包括侧边栏与顶栏（此前遗漏了这两处）。</summary>
+        private void ApplyScale()
+        {
+            if (_sidebar != null)
+            {
+                _sidebar.Width = Theme.Sx(216);
+                int y = Theme.Sx(92);
+                foreach (NavButton nb in _navs)
+                {
+                    nb.SetBounds(Theme.Sx(8), y, Theme.Sx(200), Theme.Sx(42));
+                    y += Theme.Sx(46);
+                }
+                foreach (Control c in _sidebar.Controls)
+                    if (c.Dock == DockStyle.Bottom) c.Height = Theme.Sx(96);
+                _sidebar.Invalidate();
+            }
+            if (_header != null)
+            {
+                _header.Height = Theme.Sx(92);
+                if (_lblTitle != null) _lblTitle.SetBounds(Theme.Sx(32), Theme.Sx(18), Theme.Sx(460), Theme.Sx(40));
+                if (_lblSub != null) _lblSub.SetBounds(Theme.Sx(34), Theme.Sx(56), Theme.Sx(520), Theme.Sx(24));
+            }
+            LayoutWindowButtons();
+            LayoutOverlay();
             foreach (PageBase p in _pages) p.RefreshLayout();
             Invalidate();
         }
@@ -179,7 +200,7 @@ namespace WiseClean.UI
                 { "settings", "\uE713", "设置" }
             };
 
-            int y = 92;
+            int y = Theme.Sx(92);
             for (int i = 0; i < items.GetLength(0); i++)
             {
                 NavButton nb = new NavButton();
@@ -257,7 +278,7 @@ namespace WiseClean.UI
             _lblTitle.Font = Theme.FontTitle;
             _lblTitle.ForeColor = Theme.Text;
             _lblTitle.BackColor = Color.Transparent;
-            _lblTitle.SetBounds(32, 18, 460, 40);
+            _lblTitle.SetBounds(Theme.Sx(32), Theme.Sx(18), Theme.Sx(460), Theme.Sx(40));
             _lblTitle.MouseDown += DragWindow;
             _header.Controls.Add(_lblTitle);
 
@@ -266,7 +287,7 @@ namespace WiseClean.UI
             _lblSub.Font = Theme.FontBase;
             _lblSub.ForeColor = Theme.TextDim;
             _lblSub.BackColor = Color.Transparent;
-            _lblSub.SetBounds(34, 56, 520, 24);
+            _lblSub.SetBounds(Theme.Sx(34), Theme.Sx(56), Theme.Sx(520), Theme.Sx(24));
             _lblSub.MouseDown += DragWindow;
             _header.Controls.Add(_lblSub);
 
@@ -749,10 +770,7 @@ namespace WiseClean.UI
                     Theme.S = f;
                     ClientSize = new Size(Theme.Sx(1220), Theme.Sx(780));
                     MinimumSize = new Size(Theme.Sx(1060), Theme.Sx(700));
-                    LayoutWindowButtons();
-                    LayoutOverlay();
-                    foreach (PageBase p in _pages) p.RefreshLayout();
-                    Invalidate();
+                    ApplyScale();
                 }
                 base.WndProc(ref m);
                 return;

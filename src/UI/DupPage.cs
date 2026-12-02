@@ -139,7 +139,7 @@ namespace WiseClean.UI
             int browseX = Math.Max(Theme.Sx(180), comboX - Theme.Sx(72) - Theme.Sx(80));
             int rootW = Math.Max(Theme.Sx(140), browseX - Theme.Sx(24) - Theme.Sx(8));
 
-            _rootLabel.SetBounds(24, 16, 120, 18);
+            _rootLabel.SetBounds(Theme.Sx(24), Theme.Sx(16), Theme.Sx(120), Theme.Sx(18));
             _rootBox.SetBounds(Theme.Sx(24), Theme.Sx(42), rootW, Theme.Sx(24));
             _browse.SetBounds(Theme.Sx(24) + rootW + Theme.Sx(8), Theme.Sx(38), Theme.Sx(72), Theme.Sx(30));
             _minLabel.SetBounds(browseX + Theme.Sx(80), Theme.Sx(16), Theme.Sx(110), Theme.Sx(18));
@@ -287,7 +287,7 @@ namespace WiseClean.UI
                 Theme.FillRound(g, cb, Theme.Sx(5), row.Group.Selected ? Theme.Accent : Color.Transparent);
                 Theme.StrokeRound(g, cb, Theme.Sx(5), row.Group.Selected ? Theme.Accent : Color.FromArgb(70, 78, 92), 1.6f);
                 if (row.Group.Selected)
-                    Theme.DrawIcon(g, "\uE73E", new Font("Segoe MDL2 Assets", 8f), Color.FromArgb(9, 24, 16),
+                    Theme.DrawIcon(g, "\uE73E", Theme.MakeFont("Segoe MDL2 Assets", 8f, FontStyle.Regular), Color.FromArgb(9, 24, 16),
                         new Rectangle(cb.X, cb.Y, cb.Width, cb.Height));
 
                 string t = "重复 " + row.Group.Files.Count + " 份  ·  每个 " + Util.Size(row.Group.Size) +
@@ -306,7 +306,7 @@ namespace WiseClean.UI
                     Theme.FillRound(g, cb, Theme.Sx(4), row.Group.Selected ? Theme.Accent : Color.Transparent);
                     Theme.StrokeRound(g, cb, Theme.Sx(4), row.Group.Selected ? Theme.Accent : Color.FromArgb(66, 74, 88), 1.4f);
                     if (row.Group.Selected)
-                        Theme.DrawIcon(g, "\uE73E", new Font("Segoe MDL2 Assets", 7f), Color.FromArgb(9, 24, 16),
+                        Theme.DrawIcon(g, "\uE73E", Theme.MakeFont("Segoe MDL2 Assets", 7f, FontStyle.Regular), Color.FromArgb(9, 24, 16),
                             new Rectangle(cb.X, cb.Y, cb.Width, cb.Height));
                 }
                 int tx = r.X + Theme.Sx(84);

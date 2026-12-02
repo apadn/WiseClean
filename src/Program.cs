@@ -65,6 +65,7 @@ namespace WiseClean
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
                     Util.EnableDpi();
+                    UI.Theme.InitScale();
                     UI.MainForm.SmokeMode = true;
                     UI.MainForm f = new UI.MainForm();
                     f.Show();
@@ -160,6 +161,7 @@ namespace WiseClean
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 Util.EnableDpi();
+                UI.Theme.InitScale();
 
                 Application.ThreadException += delegate(object s, System.Threading.ThreadExceptionEventArgs e)
                 {

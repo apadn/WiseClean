@@ -87,7 +87,7 @@ namespace WiseClean.UI
 
             TextRenderer.DrawText(g, (string)tag[0], Theme.FontSmall, Theme.TextDim,
                 new Rectangle(Theme.Sx(74), Theme.Sx(22), c.Width - Theme.Sx(90), Theme.Sx(20)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-            TextRenderer.DrawText(g, (string)tag[1], new Font("Segoe UI Semibold", 17f), Theme.Text,
+            TextRenderer.DrawText(g, (string)tag[1], Theme.MakeFont("Segoe UI Semibold", 17f, FontStyle.Regular), Theme.Text,
                 new Rectangle(Theme.Sx(72), Theme.Sx(42), c.Width - Theme.Sx(90), Theme.Sx(34)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
 
@@ -112,8 +112,7 @@ namespace WiseClean.UI
             long reclaim = rep != null ? rep.SelectedSize() : 0;
             long total = rep != null ? rep.TotalSize : 0;
 
-            using (Font f = new Font("Segoe UI Semibold", 40f))
-                TextRenderer.DrawText(g, Util.Size(reclaim), f, Theme.Text,
+            TextRenderer.DrawText(g, Util.Size(reclaim), Theme.FontNumBig, Theme.Text,
                     new Rectangle(Theme.Sx(26), Theme.Sx(48), c.Width - Theme.Sx(60), Theme.Sx(64)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
             string sub;

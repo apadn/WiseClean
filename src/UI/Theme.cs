@@ -8,16 +8,49 @@ using WiseClean.Core;
     namespace WiseClean.UI
     {
         /// <summary>
-        /// 全局显示缩放。设备 DPI / 96，运行时由主窗口在句柄创建后写入。
-        /// 布局尺寸统一用 Sx() 换算；字体保持点数，由 GDI+ 按物理 DPI 自动放大，
-        /// 这样在高分屏上文字与控件都不会被挤压或溢出。
+        /// 全局显示缩放。启动时按系统 DPI / 96 算出，布局与字体统一由它换算，
+        /// 保证高分屏下二者同步放大，不会出现文字溢出容器。
         /// </summary>
         internal static class Theme
         {
             public static float S = 1f;
 
+            [System.Runtime.InteropServices.DllImport("user32.dll")]
+            private static extern uint GetDpiForSystem();
+
+            /// <summary>
+            /// 在创建任何窗口/控件之前调用：确定真实系统 DPI 并算出缩放系数。
+            /// 布局与字体都按 S 换算，必须在 MainForm 构造前完成。
+            /// </summary>
+            public static void InitScale()
+            {
+                float dpi = 96f;
+                try { dpi = GetDpiForSystem(); } catch { }
+                if (dpi < 72f) dpi = 96f;
+                S = Math.Max(0.8f, dpi / 96f);
+
+                // 测试用：低分屏上模拟高分屏布局
+                try
+                {
+                    string force = Environment.GetEnvironmentVariable("WISE_DPI");
+                    if (!string.IsNullOrEmpty(force))
+                    {
+                        float v = float.Parse(force, System.Globalization.NumberStyles.Float,
+                            System.Globalization.CultureInfo.InvariantCulture);
+                        if (v >= 0.5f && v <= 5f) S = v;
+                    }
+                }
+                catch { }
+            }
+
             public static float Sx(double v) { return (float)(v * S); }
             public static int Sx(int v) { return (int)(v * S + 0.5); }
+
+            /// <summary>按 S 把设计时的磅值转成实际像素字体，避免系统再按 DPI 放大一次。</summary>
+            public static Font MakeFont(string family, float points, FontStyle style)
+            {
+                return new Font(family, points * S, style, GraphicsUnit.Pixel);
+            }
 
             public static Color Bg = Color.FromArgb(14, 16, 20);
         public static Color BgAlt = Color.FromArgb(18, 21, 26);
@@ -39,19 +72,23 @@ using WiseClean.Core;
         public static Color Info = Color.FromArgb(72, 178, 245);
         public static Color Purple = Color.FromArgb(160, 137, 250);
 
-        public static readonly Font FontBase = new Font("Microsoft YaHei UI", 9f, FontStyle.Regular, GraphicsUnit.Point);
-        public static readonly Font FontSmall = new Font("Microsoft YaHei UI", 8.25f, FontStyle.Regular, GraphicsUnit.Point);
-        public static readonly Font FontBold = new Font("Microsoft YaHei UI", 9f, FontStyle.Bold, GraphicsUnit.Point);
-        public static readonly Font FontTitle = new Font("Microsoft YaHei UI", 19f, FontStyle.Bold, GraphicsUnit.Point);
-        public static readonly Font FontH2 = new Font("Microsoft YaHei UI", 12.5f, FontStyle.Bold, GraphicsUnit.Point);
-        public static readonly Font FontH3 = new Font("Microsoft YaHei UI", 10.5f, FontStyle.Bold, GraphicsUnit.Point);
-        public static readonly Font FontNum = new Font("Segoe UI Semibold", 26f, FontStyle.Regular, GraphicsUnit.Point);
-        public static readonly Font FontNumBig = new Font("Segoe UI Semibold", 42f, FontStyle.Regular, GraphicsUnit.Point);
-        public static readonly Font FontRing = new Font("Segoe UI Semibold", 20f, FontStyle.Regular, GraphicsUnit.Point);
-        public static readonly Font FontRingSub = new Font("Microsoft YaHei UI", 9f, FontStyle.Regular, GraphicsUnit.Point);
-        public static readonly Font FontIcon = new Font("Segoe MDL2 Assets", 12f, FontStyle.Regular, GraphicsUnit.Point);
-        public static readonly Font FontIconSm = new Font("Segoe MDL2 Assets", 7f, FontStyle.Regular, GraphicsUnit.Point);
-        public static readonly Font FontIconBig = new Font("Segoe MDL2 Assets", 17f, FontStyle.Regular, GraphicsUnit.Point);
+        private static Font _fontBase, _fontSmall, _fontBold, _fontTitle, _fontH2, _fontH3;
+        private static Font _fontNum, _fontNumBig, _fontRing, _fontRingSub;
+        private static Font _fontIcon, _fontIconSm, _fontIconBig;
+
+        public static Font FontBase { get { return _fontBase ?? (_fontBase = MakeFont("Microsoft YaHei UI", 9f, FontStyle.Regular)); } }
+        public static Font FontSmall { get { return _fontSmall ?? (_fontSmall = MakeFont("Microsoft YaHei UI", 8.25f, FontStyle.Regular)); } }
+        public static Font FontBold { get { return _fontBold ?? (_fontBold = MakeFont("Microsoft YaHei UI", 9f, FontStyle.Bold)); } }
+        public static Font FontTitle { get { return _fontTitle ?? (_fontTitle = MakeFont("Microsoft YaHei UI", 19f, FontStyle.Bold)); } }
+        public static Font FontH2 { get { return _fontH2 ?? (_fontH2 = MakeFont("Microsoft YaHei UI", 12.5f, FontStyle.Bold)); } }
+        public static Font FontH3 { get { return _fontH3 ?? (_fontH3 = MakeFont("Microsoft YaHei UI", 10.5f, FontStyle.Bold)); } }
+        public static Font FontNum { get { return _fontNum ?? (_fontNum = MakeFont("Segoe UI Semibold", 26f, FontStyle.Regular)); } }
+        public static Font FontNumBig { get { return _fontNumBig ?? (_fontNumBig = MakeFont("Segoe UI Semibold", 42f, FontStyle.Regular)); } }
+        public static Font FontRing { get { return _fontRing ?? (_fontRing = MakeFont("Segoe UI Semibold", 20f, FontStyle.Regular)); } }
+        public static Font FontRingSub { get { return _fontRingSub ?? (_fontRingSub = MakeFont("Microsoft YaHei UI", 9f, FontStyle.Regular)); } }
+        public static Font FontIcon { get { return _fontIcon ?? (_fontIcon = MakeFont("Segoe MDL2 Assets", 12f, FontStyle.Regular)); } }
+        public static Font FontIconSm { get { return _fontIconSm ?? (_fontIconSm = MakeFont("Segoe MDL2 Assets", 7f, FontStyle.Regular)); } }
+        public static Font FontIconBig { get { return _fontIconBig ?? (_fontIconBig = MakeFont("Segoe MDL2 Assets", 17f, FontStyle.Regular)); } }
 
         public static Color FromHex(string hex)
         {

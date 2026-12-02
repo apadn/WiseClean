@@ -215,7 +215,7 @@ namespace WiseClean.UI
             Theme.FillRound(g, cb, Theme.Sx(5), on ? Theme.Accent : Color.Transparent);
             Theme.StrokeRound(g, cb, Theme.Sx(5), cbBorder, 1.6f);
             if (on)
-                Theme.DrawIcon(g, "\uE73E", new Font("Segoe MDL2 Assets", 8f), Color.FromArgb(9, 24, 16),
+                Theme.DrawIcon(g, "\uE73E", Theme.MakeFont("Segoe MDL2 Assets", 8f, FontStyle.Regular), Color.FromArgb(9, 24, 16),
                     new Rectangle(cb.X, cb.Y, cb.Width, cb.Height));
             else if (partial)
             {
