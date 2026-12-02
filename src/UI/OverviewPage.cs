@@ -27,7 +27,7 @@ namespace WiseClean.UI
 
             _ring = new RingChart();
             _ring.BackColor = Color.Transparent;
-            _ring.SetBounds(30, 46, 180, 180);
+            _ring.SetBounds(Theme.Sx(30), Theme.Sx(46), Theme.Sx(180), Theme.Sx(180));
             _ringCard.Controls.Add(_ring);
 
             _actionCard = new Card();
@@ -39,7 +39,7 @@ namespace WiseClean.UI
             _cleanBtn.Glyph = "\uE74D";
             _cleanBtn.Variant = BtnVariant.Primary;
             _cleanBtn.Font = Theme.FontH3;
-            _cleanBtn.Size = new Size(168, 44);
+            _cleanBtn.Size = new Size(Theme.Sx(168), Theme.Sx(44));
             _cleanBtn.Click += delegate { Host.StartClean(); };
             _actionCard.Controls.Add(_cleanBtn);
 
@@ -47,7 +47,7 @@ namespace WiseClean.UI
             _scanBtn.Text = "重新扫描";
             _scanBtn.Glyph = "\uE72C";
             _scanBtn.Variant = BtnVariant.Ghost;
-            _scanBtn.Size = new Size(132, 44);
+            _scanBtn.Size = new Size(Theme.Sx(132), Theme.Sx(44));
             _scanBtn.Click += delegate { Host.StartScan(false); };
             _actionCard.Controls.Add(_scanBtn);
 
@@ -81,14 +81,14 @@ namespace WiseClean.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             Color accent = (Color)tag[3];
 
-            Rectangle iconBox = new Rectangle(20, 22, 40, 40);
-            Theme.FillRound(g, iconBox, 11, Theme.Alpha(accent, 30));
+            Rectangle iconBox = new Rectangle(Theme.Sx(20), Theme.Sx(22), Theme.Sx(40), Theme.Sx(40));
+            Theme.FillRound(g, iconBox, Theme.Sx(11), Theme.Alpha(accent, 30));
             Theme.DrawIcon(g, (string)tag[2], Theme.FontIconBig, accent, iconBox);
 
             TextRenderer.DrawText(g, (string)tag[0], Theme.FontSmall, Theme.TextDim,
-                new Rectangle(74, 22, c.Width - 90, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                new Rectangle(Theme.Sx(74), Theme.Sx(22), c.Width - Theme.Sx(90), Theme.Sx(20)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             TextRenderer.DrawText(g, (string)tag[1], new Font("Segoe UI Semibold", 17f), Theme.Text,
-                new Rectangle(72, 42, c.Width - 90, 34), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                new Rectangle(Theme.Sx(72), Theme.Sx(42), c.Width - Theme.Sx(90), Theme.Sx(34)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
 
         private void SetStat(Card c, string value)
@@ -106,7 +106,7 @@ namespace WiseClean.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             TextRenderer.DrawText(g, "预计可释放", Theme.FontBase, Theme.TextDim,
-                new Rectangle(30, 26, 240, 22), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                new Rectangle(Theme.Sx(30), Theme.Sx(26), Theme.Sx(240), Theme.Sx(22)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
             ScanReport rep = Host.Report;
             long reclaim = rep != null ? rep.SelectedSize() : 0;
@@ -114,18 +114,18 @@ namespace WiseClean.UI
 
             using (Font f = new Font("Segoe UI Semibold", 40f))
                 TextRenderer.DrawText(g, Util.Size(reclaim), f, Theme.Text,
-                    new Rectangle(26, 48, c.Width - 60, 64), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    new Rectangle(Theme.Sx(26), Theme.Sx(48), c.Width - Theme.Sx(60), Theme.Sx(64)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
             string sub;
             if (rep == null) sub = "正在准备扫描…";
             else if (total <= 0) sub = "暂无缓存垃圾，C 盘状态良好";
             else sub = "共发现 " + rep.TotalFiles + " 个文件，合计 " + Util.Size(total);
             TextRenderer.DrawText(g, sub, Theme.FontSmall, Theme.TextFaint,
-                new Rectangle(30, 112, c.Width - 60, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                new Rectangle(Theme.Sx(30), Theme.Sx(112), c.Width - Theme.Sx(60), Theme.Sx(20)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
             // 分类占比条
-            int y = 142;
-            int barW = c.Width - 60;
+            int y = Theme.Sx(142);
+            int barW = c.Width - Theme.Sx(60);
             if (rep != null && rep.Categories.Count > 0 && total > 0)
             {
                 List<CategoryResult> sorted = new List<CategoryResult>(rep.Categories);
@@ -138,17 +138,17 @@ namespace WiseClean.UI
                     double pct = (double)r.TotalSize / total;
 
                     TextRenderer.DrawText(g, r.Def.Name, Theme.FontSmall, Theme.TextDim,
-                        new Rectangle(30, y - 2, 160, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                        new Rectangle(Theme.Sx(30), y - Theme.Sx(2), Theme.Sx(160), Theme.Sx(18)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                     TextRenderer.DrawText(g, Util.Size(r.TotalSize), Theme.FontSmall, Theme.TextFaint,
-                        new Rectangle(30, y - 2, barW, 18), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                        new Rectangle(Theme.Sx(30), y - Theme.Sx(2), barW, Theme.Sx(18)), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
-                    Rectangle track = new Rectangle(30, y + 16, barW, 5);
-                    Theme.FillRound(g, track, 3, Color.FromArgb(32, 37, 45));
+                    Rectangle track = new Rectangle(Theme.Sx(30), y + Theme.Sx(16), barW, Theme.Sx(5));
+                    Theme.FillRound(g, track, Theme.Sx(3), Color.FromArgb(32, 37, 45));
                     int w = (int)(barW * pct);
-                    if (w < 4) w = 4;
-                    Theme.FillRound(g, new Rectangle(track.X, track.Y, w, 5), 3, Theme.FromHex(r.Def.Accent));
+                    if (w < Theme.Sx(4)) w = Theme.Sx(4);
+                    Theme.FillRound(g, new Rectangle(track.X, track.Y, w, Theme.Sx(5)), Theme.Sx(3), Theme.FromHex(r.Def.Accent));
 
-                    y += 31;
+                    y += Theme.Sx(31);
                     shown++;
                 }
             }
@@ -161,9 +161,9 @@ namespace WiseClean.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             TextRenderer.DrawText(g, "安全提示", Theme.FontH3, Theme.Text,
-                new Rectangle(24, 18, c.Width - 40, 24), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                new Rectangle(Theme.Sx(24), Theme.Sx(18), c.Width - Theme.Sx(40), Theme.Sx(24)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
-            int y = 54;
+            int y = Theme.Sx(54);
             string[] lines = _tipText.Split('\n');
             foreach (string raw in lines)
             {
@@ -172,11 +172,11 @@ namespace WiseClean.UI
                 string text = warn ? raw.Substring(1) : raw;
                 Color dot = warn ? Theme.Warn : Theme.Accent;
                 using (SolidBrush b = new SolidBrush(dot))
-                    g.FillEllipse(b, new Rectangle(26, y + 8, 6, 6));
+                    g.FillEllipse(b, new Rectangle(Theme.Sx(26), y + Theme.Sx(8), Theme.Sx(6), Theme.Sx(6)));
                 TextRenderer.DrawText(g, text, Theme.FontSmall, Theme.Blend(Theme.Text, Theme.TextDim, 0.3),
-                    new Rectangle(40, y, c.Width - 64, 22),
+                    new Rectangle(Theme.Sx(40), y, c.Width - Theme.Sx(64), Theme.Sx(22)),
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
-                y += 26;
+                y += Theme.Sx(26);
             }
         }
 
@@ -274,28 +274,28 @@ namespace WiseClean.UI
 
         private void LayoutAll()
         {
-            int pad = 32;
+            int pad = Theme.Sx(32);
             int w = Width - pad * 2;
             if (w < 100) return;
 
             int ringW = Math.Max(300, (int)(w * 0.34));
-            _ringCard.SetBounds(pad, 4, ringW, 300);
-            _ring.SetBounds((ringW - 200) / 2, 34, 200, 200);
+            _ringCard.SetBounds(pad, Theme.Sx(4), ringW, Theme.Sx(300));
+            _ring.SetBounds((ringW - Theme.Sx(200)) / 2, Theme.Sx(34), Theme.Sx(200), Theme.Sx(200));
 
-            _actionCard.SetBounds(pad + ringW + 18, 4, w - ringW - 18, 300);
-            _cleanBtn.SetBounds(_actionCard.Width - 168 - 30, _actionCard.Height - 54, 168, 42);
-            _scanBtn.SetBounds(_actionCard.Width - 168 - 30 - 132 - 10, _actionCard.Height - 54, 132, 42);
+            _actionCard.SetBounds(pad + ringW + Theme.Sx(18), Theme.Sx(4), w - ringW - Theme.Sx(18), Theme.Sx(300));
+            _cleanBtn.SetBounds(_actionCard.Width - Theme.Sx(168) - Theme.Sx(30), _actionCard.Height - Theme.Sx(54), Theme.Sx(168), Theme.Sx(42));
+            _scanBtn.SetBounds(_actionCard.Width - Theme.Sx(168) - Theme.Sx(30) - Theme.Sx(132) - Theme.Sx(10), _actionCard.Height - Theme.Sx(54), Theme.Sx(132), Theme.Sx(42));
 
-            int statY = 320;
-            int statH = 96;
-            int gap = 16;
+            int statY = Theme.Sx(320);
+            int statH = Theme.Sx(96);
+            int gap = Theme.Sx(16);
             int sw = (w - gap * 2) / 3;
             _stat1.SetBounds(pad, statY, sw, statH);
             _stat2.SetBounds(pad + sw + gap, statY, sw, statH);
             _stat3.SetBounds(pad + (sw + gap) * 2, statY, sw, statH);
 
-            int tipY = statY + statH + 16;
-            _tipCard.SetBounds(pad, tipY, w, Math.Max(120, Height - tipY - 24));
+            int tipY = statY + statH + Theme.Sx(16);
+            _tipCard.SetBounds(pad, tipY, w, Math.Max(Theme.Sx(120), Height - tipY - Theme.Sx(24)));
         }
 
         protected override void OnResize(EventArgs eventargs)

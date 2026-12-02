@@ -29,7 +29,7 @@ namespace WiseClean.UI
             _analyze.Text = "开始分析";
             _analyze.Glyph = "\uE721";
             _analyze.Variant = BtnVariant.Primary;
-            _analyze.Size = new Size(140, 42);
+            _analyze.Size = new Size(Theme.Sx(140), Theme.Sx(42));
             _analyze.Click += delegate { Analyze(); };
             _headCard.Controls.Add(_analyze);
 
@@ -79,7 +79,7 @@ namespace WiseClean.UI
             _open = new FlatButton();
             _open.Text = "打开位置";
             _open.Variant = BtnVariant.Ghost;
-            _open.Size = new Size(118, 40);
+            _open.Size = new Size(Theme.Sx(118), Theme.Sx(40));
             _open.Click += delegate
             {
                 if (_grid.SelectedRows.Count == 0) return;
@@ -92,7 +92,7 @@ namespace WiseClean.UI
             _clean.Text = "清理选中";
             _clean.Glyph = "\uE74D";
             _clean.Variant = BtnVariant.Danger;
-            _clean.Size = new Size(130, 40);
+            _clean.Size = new Size(Theme.Sx(130), Theme.Sx(40));
             _clean.Click += delegate { CleanSelected(); };
             bottom.Controls.Add(_clean);
 
@@ -106,27 +106,27 @@ namespace WiseClean.UI
             Graphics g = e.Graphics;
             Card c = (Card)sender;
             TextRenderer.DrawText(g, "软件残留分析", Theme.FontH3, Theme.Text,
-                new Rectangle(24, 16, 300, 24), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                new Rectangle(Theme.Sx(24), Theme.Sx(16), Theme.Sx(300), Theme.Sx(24)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             TextRenderer.DrawText(g,
                 "读取已安装程序的卸载信息，找出安装目录已消失的注册表项，以及卸载后遗留的配置目录。\n结果仅供判断，勾选后才会清理。",
-                Theme.FontSmall, Theme.TextDim, new Rectangle(24, 44, c.Width - 200, 44),
+                Theme.FontSmall, Theme.TextDim, new Rectangle(Theme.Sx(24), Theme.Sx(44), c.Width - Theme.Sx(200), Theme.Sx(44)),
                 TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
         }
 
         private void LayoutAll()
         {
-            int pad = 28;
+            int pad = Theme.Sx(28);
             int w = Width - pad * 2;
             if (w < 300) return;
 
-            _headCard.SetBounds(pad, 6, w, 114);
-            _analyze.SetBounds(w - 140 - 20, 26, 140, 42);
-            _stat.SetBounds(24, 84, w - 200, 20);
+            _headCard.SetBounds(pad, Theme.Sx(6), w, Theme.Sx(114));
+            _analyze.SetBounds(w - Theme.Sx(140) - Theme.Sx(20), Theme.Sx(26), Theme.Sx(140), Theme.Sx(42));
+            _stat.SetBounds(Theme.Sx(24), Theme.Sx(84), w - Theme.Sx(200), Theme.Sx(20));
 
-            _grid.SetBounds(pad, 130, w, Height - 130 - 70);
-            _bottom.SetBounds(pad, Height - 64, w, 56);
-            _open.SetBounds(w - 118 - 140, 4, 118, 40);
-            _clean.SetBounds(w - 130, 4, 130, 40);
+            _grid.SetBounds(pad, Theme.Sx(130), w, Height - Theme.Sx(130) - Theme.Sx(70));
+            _bottom.SetBounds(pad, Height - Theme.Sx(64), w, Theme.Sx(56));
+            _open.SetBounds(w - Theme.Sx(118) - Theme.Sx(140), Theme.Sx(4), Theme.Sx(118), Theme.Sx(40));
+            _clean.SetBounds(w - Theme.Sx(130), Theme.Sx(4), Theme.Sx(130), Theme.Sx(40));
         }
 
         protected override void OnResize(EventArgs eventargs)

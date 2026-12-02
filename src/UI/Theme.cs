@@ -5,11 +5,21 @@ using System.Drawing.Text;
 using System.Windows.Forms;
 using WiseClean.Core;
 
-namespace WiseClean.UI
-{
-    internal static class Theme
+    namespace WiseClean.UI
     {
-        public static Color Bg = Color.FromArgb(14, 16, 20);
+        /// <summary>
+        /// 全局显示缩放。设备 DPI / 96，运行时由主窗口在句柄创建后写入。
+        /// 布局尺寸统一用 Sx() 换算；字体保持点数，由 GDI+ 按物理 DPI 自动放大，
+        /// 这样在高分屏上文字与控件都不会被挤压或溢出。
+        /// </summary>
+        internal static class Theme
+        {
+            public static float S = 1f;
+
+            public static float Sx(double v) { return (float)(v * S); }
+            public static int Sx(int v) { return (int)(v * S + 0.5); }
+
+            public static Color Bg = Color.FromArgb(14, 16, 20);
         public static Color BgAlt = Color.FromArgb(18, 21, 26);
         public static Color Sidebar = Color.FromArgb(17, 20, 25);
         public static Color Card = Color.FromArgb(23, 27, 33);
@@ -37,6 +47,8 @@ namespace WiseClean.UI
         public static readonly Font FontH3 = new Font("Microsoft YaHei UI", 10.5f, FontStyle.Bold, GraphicsUnit.Point);
         public static readonly Font FontNum = new Font("Segoe UI Semibold", 26f, FontStyle.Regular, GraphicsUnit.Point);
         public static readonly Font FontNumBig = new Font("Segoe UI Semibold", 42f, FontStyle.Regular, GraphicsUnit.Point);
+        public static readonly Font FontRing = new Font("Segoe UI Semibold", 20f, FontStyle.Regular, GraphicsUnit.Point);
+        public static readonly Font FontRingSub = new Font("Microsoft YaHei UI", 9f, FontStyle.Regular, GraphicsUnit.Point);
         public static readonly Font FontIcon = new Font("Segoe MDL2 Assets", 12f, FontStyle.Regular, GraphicsUnit.Point);
         public static readonly Font FontIconSm = new Font("Segoe MDL2 Assets", 7f, FontStyle.Regular, GraphicsUnit.Point);
         public static readonly Font FontIconBig = new Font("Segoe MDL2 Assets", 17f, FontStyle.Regular, GraphicsUnit.Point);

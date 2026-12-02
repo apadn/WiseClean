@@ -45,7 +45,7 @@ namespace WiseClean.UI
             _browse = new FlatButton();
             _browse.Text = "浏览";
             _browse.Variant = BtnVariant.Ghost;
-            _browse.Size = new Size(72, 30);
+            _browse.Size = new Size(Theme.Sx(72), Theme.Sx(30));
             _browse.Click += delegate
             {
                 using (FolderBrowserDialog f = new FolderBrowserDialog())
@@ -76,7 +76,7 @@ namespace WiseClean.UI
             _scan.Text = "开始扫描";
             _scan.Glyph = "\uE721";
             _scan.Variant = BtnVariant.Primary;
-            _scan.Size = new Size(130, 38);
+            _scan.Size = new Size(Theme.Sx(130), Theme.Sx(38));
             _scan.Click += delegate { Scan(); };
             _toolCard.Controls.Add(_scan);
 
@@ -111,7 +111,7 @@ namespace WiseClean.UI
             _open = new FlatButton();
             _open.Text = "打开位置";
             _open.Variant = BtnVariant.Ghost;
-            _open.Size = new Size(118, 40);
+            _open.Size = new Size(Theme.Sx(118), Theme.Sx(40));
             _open.Click += delegate { OpenSelected(); };
             bottom.Controls.Add(_open);
 
@@ -119,7 +119,7 @@ namespace WiseClean.UI
             _del.Text = "删除选中";
             _del.Glyph = "\uE74D";
             _del.Variant = BtnVariant.Danger;
-            _del.Size = new Size(126, 40);
+            _del.Size = new Size(Theme.Sx(126), Theme.Sx(40));
             _del.Click += delegate { DeleteSelected(); };
             bottom.Controls.Add(_del);
 
@@ -130,29 +130,29 @@ namespace WiseClean.UI
 
         private void LayoutAll()
         {
-            int pad = 28;
+            int pad = Theme.Sx(28);
             int w = Width - pad * 2;
             if (w < 300) return;
 
-            _toolCard.SetBounds(pad, 6, w, 88);
-            int scanX = w - 130 - 20;
-            int comboW = 106;
-            int comboX = scanX - comboW - 22;
-            int browseX = Math.Max(180, comboX - 72 - 80);
-            int rootW = Math.Max(140, browseX - 24 - 8);
+            _toolCard.SetBounds(pad, Theme.Sx(6), w, Theme.Sx(88));
+            int scanX = w - Theme.Sx(130) - Theme.Sx(20);
+            int comboW = Theme.Sx(106);
+            int comboX = scanX - comboW - Theme.Sx(22);
+            int browseX = Math.Max(Theme.Sx(180), comboX - Theme.Sx(72) - Theme.Sx(80));
+            int rootW = Math.Max(Theme.Sx(140), browseX - Theme.Sx(24) - Theme.Sx(8));
 
-            _rootLabel.SetBounds(24, 16, 120, 18);
-            _rootBox.SetBounds(24, 42, rootW, 24);
-            _browse.SetBounds(24 + rootW + 8, 38, 72, 30);
-            _sizeLabel.SetBounds(browseX + 80, 16, 60, 18);
-            _sizeBox.SetBounds(comboX, 38, comboW, 30);
-            _scan.SetBounds(scanX, 36, 130, 38);
+            _rootLabel.SetBounds(Theme.Sx(24), Theme.Sx(16), Theme.Sx(120), Theme.Sx(18));
+            _rootBox.SetBounds(Theme.Sx(24), Theme.Sx(42), rootW, Theme.Sx(24));
+            _browse.SetBounds(Theme.Sx(24) + rootW + Theme.Sx(8), Theme.Sx(38), Theme.Sx(72), Theme.Sx(30));
+            _sizeLabel.SetBounds(browseX + Theme.Sx(80), Theme.Sx(16), Theme.Sx(60), Theme.Sx(18));
+            _sizeBox.SetBounds(comboX, Theme.Sx(38), comboW, Theme.Sx(30));
+            _scan.SetBounds(scanX, Theme.Sx(36), Theme.Sx(130), Theme.Sx(38));
 
-            _grid.SetBounds(pad, 104, w, Height - 104 - 74);
-            _hint.SetBounds(pad, 104, w, Height - 104 - 74);
-            _bottom.SetBounds(pad, Height - 68, w, 60);
-            _open.SetBounds(w - 118 - 136, 6, 118, 40);
-            _del.SetBounds(w - 126, 6, 126, 40);
+            _grid.SetBounds(pad, Theme.Sx(104), w, Height - Theme.Sx(104) - Theme.Sx(74));
+            _hint.SetBounds(pad, Theme.Sx(104), w, Height - Theme.Sx(104) - Theme.Sx(74));
+            _bottom.SetBounds(pad, Height - Theme.Sx(68), w, Theme.Sx(60));
+            _open.SetBounds(w - Theme.Sx(118) - Theme.Sx(136), Theme.Sx(6), Theme.Sx(118), Theme.Sx(40));
+            _del.SetBounds(w - Theme.Sx(126), Theme.Sx(6), Theme.Sx(126), Theme.Sx(40));
         }
 
         protected override void OnResize(EventArgs eventargs)

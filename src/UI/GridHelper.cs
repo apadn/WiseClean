@@ -49,14 +49,14 @@ namespace WiseClean.UI
             g.BackgroundColor = Theme.Card;
             g.GridColor = Theme.LineSoft;
             g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            g.ColumnHeadersHeight = 38;
+            g.ColumnHeadersHeight = Theme.Sx(38);
             g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             g.ColumnHeadersDefaultCellStyle.BackColor = Theme.Card;
             g.ColumnHeadersDefaultCellStyle.ForeColor = Theme.TextFaint;
             g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Theme.Card;
             g.ColumnHeadersDefaultCellStyle.SelectionForeColor = Theme.TextFaint;
             g.ColumnHeadersDefaultCellStyle.Font = Theme.FontSmall;
-            g.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            g.ColumnHeadersDefaultCellStyle.Padding = new Padding(Theme.Sx(6), 0, 0, 0);
             g.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
 
             g.RowHeadersVisible = false;
@@ -68,7 +68,7 @@ namespace WiseClean.UI
             g.MultiSelect = true;
             g.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            g.RowTemplate.Height = 36;
+            g.RowTemplate.Height = Theme.Sx(36);
             g.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
             g.ScrollBars = ScrollBars.Vertical;
 
@@ -77,7 +77,7 @@ namespace WiseClean.UI
             g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(34, 43, 52);
             g.DefaultCellStyle.SelectionForeColor = Theme.Text;
             g.DefaultCellStyle.Font = Theme.FontBase;
-            g.DefaultCellStyle.Padding = new Padding(6, 0, 4, 0);
+            g.DefaultCellStyle.Padding = new Padding(Theme.Sx(6), 0, Theme.Sx(4), 0);
             g.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
 
             g.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(25, 29, 36);

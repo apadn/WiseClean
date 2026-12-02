@@ -48,14 +48,14 @@ namespace WiseClean.UI
             _export = new FlatButton();
             _export.Text = "导出 CSV";
             _export.Variant = BtnVariant.Ghost;
-            _export.Size = new Size(116, 40);
+            _export.Size = new Size(Theme.Sx(116), Theme.Sx(40));
             _export.Click += delegate { Export(); };
             bottom.Controls.Add(_export);
 
             _clear = new FlatButton();
             _clear.Text = "清空记录";
             _clear.Variant = BtnVariant.Ghost;
-            _clear.Size = new Size(116, 40);
+            _clear.Size = new Size(Theme.Sx(116), Theme.Sx(40));
             _clear.Click += delegate
             {
                 if (!Dlg.Confirm(this, "清空记录", "确定要清空全部清理记录吗？", "该操作只删除记录，不影响任何文件。", "清空", true)) return;
@@ -71,14 +71,14 @@ namespace WiseClean.UI
 
         private void LayoutAll()
         {
-            int pad = 28;
+            int pad = Theme.Sx(28);
             int w = Width - pad * 2;
             if (w < 300) return;
-            _grid.SetBounds(pad, 6, w, Height - 6 - 70);
-            _bottom.SetBounds(pad, Height - 64, w, 56);
-            _stat.SetBounds(4, 10, 460, 38);
-            _clear.SetBounds(w - 116, 6, 116, 40);
-            _export.SetBounds(w - 116 - 116 - 10, 6, 116, 40);
+            _grid.SetBounds(pad, Theme.Sx(6), w, Height - Theme.Sx(6) - Theme.Sx(70));
+            _bottom.SetBounds(pad, Height - Theme.Sx(64), w, Theme.Sx(56));
+            _stat.SetBounds(Theme.Sx(4), Theme.Sx(10), Theme.Sx(460), Theme.Sx(38));
+            _clear.SetBounds(w - Theme.Sx(116), Theme.Sx(6), Theme.Sx(116), Theme.Sx(40));
+            _export.SetBounds(w - Theme.Sx(116) - Theme.Sx(116) - Theme.Sx(10), Theme.Sx(6), Theme.Sx(116), Theme.Sx(40));
         }
 
         protected override void OnResize(EventArgs eventargs)

@@ -31,6 +31,12 @@ namespace WiseClean.UI
 
         public virtual void OnPageShown() { }
         public virtual void OnReportUpdated() { }
+
+        /// <summary>重新执行一次自身布局（DPI 变化后调用）。</summary>
+        public void RefreshLayout()
+        {
+            OnResize(EventArgs.Empty);
+        }
     }
 
     internal sealed class MainForm : Form
@@ -68,8 +74,9 @@ namespace WiseClean.UI
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Theme.Bg;
             DoubleBuffered = true;
-            MinimumSize = new Size(1060, 700);
-            ClientSize = new Size(1220, 780);
+            AutoScaleMode = AutoScaleMode.None;
+            MinimumSize = new Size(Theme.Sx(1060), Theme.Sx(700));
+            ClientSize = new Size(Theme.Sx(1220), Theme.Sx(780));
             KeyPreview = true;
 
             BuildSidebar();
@@ -78,6 +85,45 @@ namespace WiseClean.UI
 
             GoTo("overview");
         }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            // 在这里取到真实 DPI（句柄未创建时拿到的是 96，会导致高分屏布局错误）
+            Theme.S = Math.Max(0.8f, (float)DeviceDpi / 96f);
+
+            // 测试用：可用环境变量 WISE_DPI 强制指定缩放，便于在低分屏上验证高分屏布局
+            try
+            {
+                string force = Environment.GetEnvironmentVariable("WISE_DPI");
+                if (!string.IsNullOrEmpty(force))
+                {
+                    float v = float.Parse(force, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture);
+                    if (v >= 0.5f && v <= 5f) Theme.S = v;
+                }
+            }
+            catch { }
+
+            ClientSize = new Size(Theme.Sx(1220), Theme.Sx(780));
+            MinimumSize = new Size(Theme.Sx(1060), Theme.Sx(700));
+            LayoutWindowButtons();
+            LayoutOverlay();
+
+            try
+            {
+                int dark = 1;
+                DwmSetWindowAttribute(Handle, 20, ref dark, 4);
+                DwmSetWindowAttribute(Handle, 19, ref dark, 4);
+            }
+            catch { }
+
+            foreach (PageBase p in _pages) p.RefreshLayout();
+            Invalidate();
+        }
+
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
 
         protected override CreateParams CreateParams
         {
@@ -94,29 +140,29 @@ namespace WiseClean.UI
         {
             _sidebar = new Panel();
             _sidebar.Dock = DockStyle.Left;
-            _sidebar.Width = 216;
+            _sidebar.Width = Theme.Sx(216);
             _sidebar.BackColor = Theme.Sidebar;
             _sidebar.Paint += SidebarPaint;
             Controls.Add(_sidebar);
 
             Panel logo = new Panel();
-            logo.SetBounds(20, 18, 180, 56);
+            logo.SetBounds(Theme.Sx(20), Theme.Sx(18), Theme.Sx(180), Theme.Sx(56));
             logo.BackColor = Color.Transparent;
             logo.Paint += delegate(object s, PaintEventArgs e)
             {
                 Graphics g = e.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                Rectangle r = new Rectangle(0, 6, 44, 44);
+                Rectangle r = new Rectangle(0, Theme.Sx(6), Theme.Sx(44), Theme.Sx(44));
                 using (LinearGradientBrush lb = new LinearGradientBrush(r, Theme.Accent, Color.FromArgb(24, 160, 120), 45f))
                 {
                     using (GraphicsPath p = Theme.Round(r, 12))
                         g.FillPath(lb, p);
                 }
-                Theme.DrawStar(g, new Rectangle(12, 16, 20, 20), Color.FromArgb(10, 34, 22));
+                Theme.DrawStar(g, new Rectangle(Theme.Sx(12), Theme.Sx(16), Theme.Sx(20), Theme.Sx(20)), Color.FromArgb(10, 34, 22));
                 TextRenderer.DrawText(g, "WiseClean", Theme.FontH2, Theme.Text,
-                    new Rectangle(54, 4, 126, 26), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    new Rectangle(Theme.Sx(54), Theme.Sx(4), Theme.Sx(126), Theme.Sx(26)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                 TextRenderer.DrawText(g, "C 盘智能清理", Theme.FontSmall, Theme.TextFaint,
-                    new Rectangle(55, 28, 126, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    new Rectangle(Theme.Sx(55), Theme.Sx(28), Theme.Sx(126), Theme.Sx(20)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             };
             logo.MouseDown += DragWindow;
             _sidebar.Controls.Add(logo);
@@ -140,7 +186,7 @@ namespace WiseClean.UI
                 nb.Glyph = items[i, 1];
                 nb.Label = items[i, 2];
                 nb.Tag = items[i, 0];
-                nb.SetBounds(8, y, 200, 42);
+                nb.SetBounds(Theme.Sx(8), y, Theme.Sx(200), Theme.Sx(42));
                 nb.Click += delegate(object s, EventArgs e)
                 {
                     NavButton b = (NavButton)s;
@@ -148,31 +194,31 @@ namespace WiseClean.UI
                 };
                 _navs.Add(nb);
                 _sidebar.Controls.Add(nb);
-                y += 46;
+                y += Theme.Sx(46);
             }
 
             Panel footer = new Panel();
             footer.Dock = DockStyle.Bottom;
-            footer.Height = 96;
+            footer.Height = Theme.Sx(96);
             footer.BackColor = Theme.Sidebar;
             footer.Paint += delegate(object s, PaintEventArgs e)
             {
                 Graphics g = e.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                Rectangle r = new Rectangle(16, 8, 184, 44);
+                Rectangle r = new Rectangle(Theme.Sx(16), Theme.Sx(8), Theme.Sx(184), Theme.Sx(44));
                 Theme.FillRound(g, r, 9, Theme.Card);
                 bool adm = Util.IsAdmin();
                 string glyph = adm ? "\uE73E" : "\uE7BA";
                 Theme.DrawIcon(g, glyph, Theme.FontIcon, adm ? Theme.Accent : Theme.Warn,
-                    new Rectangle(26, 14, 22, 32));
+                    new Rectangle(Theme.Sx(26), Theme.Sx(14), Theme.Sx(22), Theme.Sx(32)));
                 TextRenderer.DrawText(g, adm ? "管理员权限" : "标准权限", Theme.FontSmall,
-                    adm ? Theme.Accent : Theme.Warn, new Rectangle(50, 12, 140, 18),
+                    adm ? Theme.Accent : Theme.Warn, new Rectangle(Theme.Sx(50), Theme.Sx(12), Theme.Sx(140), Theme.Sx(18)),
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                 TextRenderer.DrawText(g, adm ? "可清理系统文件" : "部分系统项目将跳过", Theme.FontSmall, Theme.TextFaint,
-                    new Rectangle(50, 28, 144, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    new Rectangle(Theme.Sx(50), Theme.Sx(28), Theme.Sx(144), Theme.Sx(18)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
                 TextRenderer.DrawText(g, "WiseClean v1.0  ·  纯本地运行", Theme.FontSmall, Theme.TextFaint,
-                    new Rectangle(16, 62, 190, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    new Rectangle(Theme.Sx(16), Theme.Sx(62), Theme.Sx(190), Theme.Sx(20)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             };
             footer.MouseDown += DragWindow;
             _sidebar.Controls.Add(footer);
@@ -200,7 +246,7 @@ namespace WiseClean.UI
 
             _header = new Panel();
             _header.Dock = DockStyle.Top;
-            _header.Height = 92;
+            _header.Height = Theme.Sx(92);
             _header.BackColor = Theme.Bg;
             _header.MouseDown += DragWindow;
             _header.Paint += HeaderPaint;
@@ -244,12 +290,12 @@ namespace WiseClean.UI
         {
             IconButton min = new IconButton();
             min.Glyph = "\uE921";
-            min.Size = new Size(38, 30);
+            min.Size = new Size(Theme.Sx(38), Theme.Sx(30));
             min.Click += delegate { WindowState = FormWindowState.Minimized; };
 
             IconButton max = new IconButton();
             max.Glyph = "\uE922";
-            max.Size = new Size(38, 30);
+            max.Size = new Size(Theme.Sx(38), Theme.Sx(30));
             max.Click += delegate
             {
                 WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
@@ -257,7 +303,7 @@ namespace WiseClean.UI
 
             IconButton close = new IconButton();
             close.Glyph = "\uE711";
-            close.Size = new Size(38, 30);
+            close.Size = new Size(Theme.Sx(38), Theme.Sx(30));
             close.DangerHover = true;
             close.Click += delegate { Close(); };
 
@@ -280,10 +326,10 @@ namespace WiseClean.UI
             if (_windowButtons == null) return;
             int x = _header.Width - 20 - 38 * 3;
             for (int i = 0; i < _windowButtons.Length; i++)
-                _windowButtons[i].SetBounds(x + i * 38, 8, 38, 30);
+                _windowButtons[i].SetBounds(x + i * Theme.Sx(38), Theme.Sx(8), Theme.Sx(38), Theme.Sx(30));
             if (_actions != null)
             {
-                _actions.SetBounds(Math.Max(200, _header.Width - 20 - 38 * 3 - 520), 28, 500, 44);
+                _actions.SetBounds(Math.Max(Theme.Sx(200), _header.Width - Theme.Sx(20) - Theme.Sx(38) * 3 - Theme.Sx(520)), Theme.Sx(28), Theme.Sx(500), Theme.Sx(44));
                 _actions.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             }
         }
@@ -528,7 +574,7 @@ namespace WiseClean.UI
                 _ovCancel = new FlatButton();
                 _ovCancel.Text = "取消";
                 _ovCancel.Variant = BtnVariant.Ghost;
-                _ovCancel.Size = new Size(92, 34);
+                _ovCancel.Size = new Size(Theme.Sx(92), Theme.Sx(34));
                 _ovCancel.Click += delegate { CancelCurrent(); };
                 _overlay.Controls.Add(_ovCancel);
 
@@ -565,7 +611,7 @@ namespace WiseClean.UI
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            int w = 560, h = 200;
+            int w = Theme.Sx(560), h = Theme.Sx(200);
             Rectangle card = new Rectangle((_overlay.Width - w) / 2, (_overlay.Height - h) / 2, w, h);
             Theme.FillRound(g, card, 16, Theme.Card);
             Theme.StrokeRound(g, card, 16, Theme.Line, 1f);
@@ -574,15 +620,15 @@ namespace WiseClean.UI
         private void LayoutOverlay()
         {
             if (_overlay == null || _ovStage == null) return;
-            int w = 560, h = 200;
+            int w = Theme.Sx(560), h = Theme.Sx(200);
             int x = (_overlay.Width - w) / 2 + 32;
             int y = (_overlay.Height - h) / 2 + 26;
-            _ovStage.SetBounds(x, y, w - 64, 30);
-            _ovDetail.SetBounds(x, y + 34, w - 64, 22);
-            _ovBar.SetBounds(x, y + 70, w - 64, 8);
-            _ovStat.SetBounds(x, y + 88, w - 64, 22);
+            _ovStage.SetBounds(x, y, w - Theme.Sx(64), Theme.Sx(30));
+            _ovDetail.SetBounds(x, y + Theme.Sx(34), w - Theme.Sx(64), Theme.Sx(22));
+            _ovBar.SetBounds(x, y + Theme.Sx(70), w - Theme.Sx(64), Theme.Sx(8));
+            _ovStat.SetBounds(x, y + Theme.Sx(88), w - Theme.Sx(64), Theme.Sx(22));
             if (_ovCancel != null)
-                _ovCancel.SetBounds(x + w - 64 - 92, y + 122, 92, 34);
+                _ovCancel.SetBounds(x + w - Theme.Sx(64) - Theme.Sx(92), y + Theme.Sx(122), Theme.Sx(92), Theme.Sx(34));
         }
 
         private void UpdateOverlay(string stage, string detail, int done, long bytes, double ratio)
@@ -693,7 +739,26 @@ namespace WiseClean.UI
 
         protected override void WndProc(ref Message m)
         {
-            if (m.Msg == 0x84 && WindowState == FormWindowState.Normal && WindowState != FormWindowState.Maximized)
+            // 窗口被移动到另一块不同缩放比例的显示器时，重新按新 DPI 适配
+            if (m.Msg == 0x02E0 && !SmokeMode)
+            {
+                uint dpi = GetDpiForWindow(Handle);
+                float f = Math.Max(0.8f, (float)dpi / 96f);
+                if (Math.Abs(f - Theme.S) > 0.02f)
+                {
+                    Theme.S = f;
+                    ClientSize = new Size(Theme.Sx(1220), Theme.Sx(780));
+                    MinimumSize = new Size(Theme.Sx(1060), Theme.Sx(700));
+                    LayoutWindowButtons();
+                    LayoutOverlay();
+                    foreach (PageBase p in _pages) p.RefreshLayout();
+                    Invalidate();
+                }
+                base.WndProc(ref m);
+                return;
+            }
+
+            if (m.Msg == 0x84 && WindowState == FormWindowState.Normal)
             {
                 base.WndProc(ref m);
                 Point p = new Point((short)(m.LParam.ToInt32() & 0xFFFF), (short)((m.LParam.ToInt32() >> 16) & 0xFFFF));
@@ -714,29 +779,12 @@ namespace WiseClean.UI
             base.WndProc(ref m);
         }
 
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            try
-            {
-                int dark = 1;
-                DwmSetWindowAttribute(Handle, 20, ref dark, 4);
-                DwmSetWindowAttribute(Handle, 19, ref dark, 4);
-            }
-            catch { }
-        }
-
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            float f = DeviceDpi / 96f;
-            if (f > 1.02f)
-            {
-                try { Scale(new SizeF(f, f)); } catch { }
-            }
             LayoutWindowButtons();
 
             if (!Util.IsAdmin() && S.AutoElevate && !SmokeMode)

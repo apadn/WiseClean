@@ -27,10 +27,10 @@ namespace WiseClean.UI
                 Graphics g = e.Graphics;
                 Card c = (Card)s;
                 TextRenderer.DrawText(g, "开机启动项", Theme.FontH3, Theme.Text,
-                    new Rectangle(24, 16, 320, 24), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    new Rectangle(Theme.Sx(24), Theme.Sx(16), Theme.Sx(320), Theme.Sx(24)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                 TextRenderer.DrawText(g,
                     "禁用后不会删除程序，只是不再随开机启动，随时可以重新启用。计划任务请在系统「任务计划程序」中管理。",
-                    Theme.FontSmall, Theme.TextDim, new Rectangle(24, 44, c.Width - 60, 42),
+                    Theme.FontSmall, Theme.TextDim, new Rectangle(Theme.Sx(24), Theme.Sx(44), c.Width - Theme.Sx(60), Theme.Sx(42)),
                     TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
             };
 
@@ -60,14 +60,14 @@ namespace WiseClean.UI
             _refresh.Text = "刷新";
             _refresh.Glyph = "\uE72C";
             _refresh.Variant = BtnVariant.Ghost;
-            _refresh.Size = new Size(92, 40);
+            _refresh.Size = new Size(Theme.Sx(92), Theme.Sx(40));
             _refresh.Click += delegate { LoadItems(); };
             bottom.Controls.Add(_refresh);
 
             _open = new FlatButton();
             _open.Text = "打开位置";
             _open.Variant = BtnVariant.Ghost;
-            _open.Size = new Size(110, 40);
+            _open.Size = new Size(Theme.Sx(110), Theme.Sx(40));
             _open.Click += delegate
             {
                 StartupItem it = Selected();
@@ -84,7 +84,7 @@ namespace WiseClean.UI
             _toggle.Text = "启用 / 禁用";
             _toggle.Glyph = "\uE8AB";
             _toggle.Variant = BtnVariant.Primary;
-            _toggle.Size = new Size(148, 42);
+            _toggle.Size = new Size(Theme.Sx(148), Theme.Sx(42));
             _toggle.Click += delegate { ToggleSelected(); };
             bottom.Controls.Add(_toggle);
 
@@ -95,16 +95,16 @@ namespace WiseClean.UI
 
         private void LayoutAll()
         {
-            int pad = 28;
+            int pad = Theme.Sx(28);
             int w = Width - pad * 2;
             if (w < 300) return;
-            _headCard.SetBounds(pad, 6, w, 100);
-            _grid.SetBounds(pad, 118, w, Height - 118 - 70);
-            _bottom.SetBounds(pad, Height - 64, w, 56);
-            _stat.SetBounds(4, 10, 420, 38);
-            _toggle.SetBounds(w - 148, 4, 148, 42);
-            _open.SetBounds(w - 148 - 110 - 10, 6, 110, 40);
-            _refresh.SetBounds(w - 148 - 110 - 92 - 20, 6, 92, 40);
+            _headCard.SetBounds(pad, Theme.Sx(6), w, Theme.Sx(100));
+            _grid.SetBounds(pad, Theme.Sx(118), w, Height - Theme.Sx(118) - Theme.Sx(70));
+            _bottom.SetBounds(pad, Height - Theme.Sx(64), w, Theme.Sx(56));
+            _stat.SetBounds(Theme.Sx(4), Theme.Sx(10), Theme.Sx(420), Theme.Sx(38));
+            _toggle.SetBounds(w - Theme.Sx(148), Theme.Sx(4), Theme.Sx(148), Theme.Sx(42));
+            _open.SetBounds(w - Theme.Sx(148) - Theme.Sx(110) - Theme.Sx(10), Theme.Sx(6), Theme.Sx(110), Theme.Sx(40));
+            _refresh.SetBounds(w - Theme.Sx(148) - Theme.Sx(110) - Theme.Sx(92) - Theme.Sx(20), Theme.Sx(6), Theme.Sx(92), Theme.Sx(40));
         }
 
         protected override void OnResize(EventArgs eventargs)

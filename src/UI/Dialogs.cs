@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -34,17 +34,17 @@ namespace WiseClean.UI
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             Font = Theme.FontBase;
 
-            int width = 460;
+            int width = Theme.Sx(460);
             Size msgSize = System.Windows.Forms.TextRenderer.MeasureText(message, Theme.FontBase,
-                new Size(width - 64, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                new Size(width - Theme.Sx(64), int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
             int detailH = 0;
             if (!string.IsNullOrEmpty(detail))
             {
                 Size ds = System.Windows.Forms.TextRenderer.MeasureText(detail, Theme.FontSmall,
-                    new Size(width - 64, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                    new Size(width - Theme.Sx(64), int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
                 detailH = ds.Height + 8;
             }
-            int height = 88 + Math.Max(28, msgSize.Height) + detailH + 70;
+            int height = Theme.Sx(88) + Math.Max(Theme.Sx(28), msgSize.Height) + detailH + Theme.Sx(70);
             ClientSize = new Size(width, height);
 
             Result = false;
@@ -88,46 +88,46 @@ namespace WiseClean.UI
 
             Color accent = _danger ? Theme.Danger : Theme.Accent;
             using (SolidBrush b = new SolidBrush(Theme.Alpha(accent, 26)))
-                g.FillRectangle(b, new Rectangle(0, 0, Width, 3));
+                g.FillRectangle(b, new Rectangle(0, 0, Width, Theme.Sx(3)));
 
             TextRenderer.DrawText(g, _title, Theme.FontH2, Theme.Text,
-                new Rectangle(28, 26, Width - 56, 30),
+                new Rectangle(Theme.Sx(28), Theme.Sx(26), Width - Theme.Sx(56), Theme.Sx(30)),
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
-            int y = 66;
+            int y = Theme.Sx(66);
             Size msgSize = System.Windows.Forms.TextRenderer.MeasureText(_message, Theme.FontBase,
-                new Size(Width - 56, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                new Size(Width - Theme.Sx(56), int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
             TextRenderer.DrawText(g, _message, Theme.FontBase, Theme.Blend(Theme.Text, Theme.TextDim, 0.25),
-                new Rectangle(28, y, Width - 56, msgSize.Height),
+                new Rectangle(Theme.Sx(28), y, Width - Theme.Sx(56), msgSize.Height),
                 TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
-            y += msgSize.Height + 6;
+            y += msgSize.Height + Theme.Sx(6);
 
             if (!string.IsNullOrEmpty(_detail))
             {
                 Size ds = System.Windows.Forms.TextRenderer.MeasureText(_detail, Theme.FontSmall,
-                    new Size(Width - 56, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                    new Size(Width - Theme.Sx(56), int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
                 TextRenderer.DrawText(g, _detail, Theme.FontSmall, Theme.TextFaint,
-                    new Rectangle(28, y, Width - 56, ds.Height),
+                    new Rectangle(Theme.Sx(28), y, Width - Theme.Sx(56), ds.Height),
                     TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
             }
 
-            int bh = 38, bw = 104;
-            int by = Height - 58;
-            int bx = Width - 28 - bw;
+            int bh = Theme.Sx(38), bw = Theme.Sx(104);
+            int by = Height - Theme.Sx(58);
+            int bx = Width - Theme.Sx(28) - bw;
             _okRect = new Rectangle(bx, by, bw, bh);
             Color okBg = _danger ? Theme.Danger : Theme.Accent;
             if (_okDown) okBg = Theme.Blend(okBg, Color.Black, 0.15);
             else if (_okHover) okBg = Theme.Blend(okBg, Color.White, 0.1);
-            Theme.FillRound(g, _okRect, 8, okBg);
+            Theme.FillRound(g, _okRect, Theme.Sx(8), okBg);
             TextRenderer.DrawText(g, _okText, Theme.FontBold, Color.FromArgb(8, 20, 14), _okRect,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
             if (!string.IsNullOrEmpty(_cancelText))
             {
-                bx -= bw + 10;
+                bx -= bw + Theme.Sx(10);
                 _cancelRect = new Rectangle(bx, by, bw, bh);
-                if (_cancelHover) Theme.FillRound(g, _cancelRect, 8, Theme.CardHover);
-                else Theme.StrokeRound(g, _cancelRect, 8, Theme.Line, 1f);
+                if (_cancelHover) Theme.FillRound(g, _cancelRect, Theme.Sx(8), Theme.CardHover);
+                else Theme.StrokeRound(g, _cancelRect, Theme.Sx(8), Theme.Line, 1f);
                 TextRenderer.DrawText(g, _cancelText, Theme.FontBase, Theme.Text, _cancelRect,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             }

@@ -45,7 +45,7 @@ namespace WiseClean.UI
             l1.Font = Theme.FontSmall;
             l1.BackColor = Color.Transparent;
             _toolCard.Controls.Add(l1);
-            l1.SetBounds(24, 14, 120, 18);
+            l1.SetBounds(Theme.Sx(24), Theme.Sx(14), Theme.Sx(120), Theme.Sx(18));
             _rootLabel = l1;
 
             _rootBox = new TextBox();
@@ -59,7 +59,7 @@ namespace WiseClean.UI
             _browse = new FlatButton();
             _browse.Text = "浏览";
             _browse.Variant = BtnVariant.Ghost;
-            _browse.Size = new Size(72, 30);
+            _browse.Size = new Size(Theme.Sx(72), Theme.Sx(30));
             _browse.Click += delegate { BrowseRoot(); };
             _toolCard.Controls.Add(_browse);
 
@@ -69,7 +69,7 @@ namespace WiseClean.UI
             l2.Font = Theme.FontSmall;
             l2.BackColor = Color.Transparent;
             _toolCard.Controls.Add(l2);
-            l2.SetBounds(24, 14, 120, 18);
+            l2.SetBounds(Theme.Sx(24), Theme.Sx(14), Theme.Sx(120), Theme.Sx(18));
             _minLabel = l2;
 
             _minBox = new SelectBox();
@@ -84,7 +84,7 @@ namespace WiseClean.UI
             _scan.Text = "开始扫描";
             _scan.Glyph = "\uE721";
             _scan.Variant = BtnVariant.Primary;
-            _scan.Size = new Size(130, 38);
+            _scan.Size = new Size(Theme.Sx(130), Theme.Sx(38));
             _scan.Click += delegate { Scan(); };
             _toolCard.Controls.Add(_scan);
 
@@ -118,7 +118,7 @@ namespace WiseClean.UI
             _delete.Text = "删除选中副本";
             _delete.Glyph = "\uE74D";
             _delete.Variant = BtnVariant.Primary;
-            _delete.Size = new Size(160, 42);
+            _delete.Size = new Size(Theme.Sx(160), Theme.Sx(42));
             _delete.Enabled = false;
             _delete.Click += delegate { DeleteSelected(); };
             _bottom.Controls.Add(_delete);
@@ -128,29 +128,29 @@ namespace WiseClean.UI
 
         private void LayoutAll()
         {
-            int pad = 28;
+            int pad = Theme.Sx(28);
             int w = Width - pad * 2;
             if (w < 300) return;
 
-            _toolCard.SetBounds(pad, 6, w, 88);
-            int scanX = w - 130 - 20;
-            int comboW = 110;
-            int comboX = scanX - comboW - 22;
-            int browseX = Math.Max(180, comboX - 72 - 80);
-            int rootW = Math.Max(140, browseX - 24 - 8);
+            _toolCard.SetBounds(pad, Theme.Sx(6), w, Theme.Sx(88));
+            int scanX = w - Theme.Sx(130) - Theme.Sx(20);
+            int comboW = Theme.Sx(110);
+            int comboX = scanX - comboW - Theme.Sx(22);
+            int browseX = Math.Max(Theme.Sx(180), comboX - Theme.Sx(72) - Theme.Sx(80));
+            int rootW = Math.Max(Theme.Sx(140), browseX - Theme.Sx(24) - Theme.Sx(8));
 
             _rootLabel.SetBounds(24, 16, 120, 18);
-            _rootBox.SetBounds(24, 42, rootW, 24);
-            _browse.SetBounds(24 + rootW + 8, 38, 72, 30);
-            _minLabel.SetBounds(browseX + 80, 16, 110, 18);
-            _minBox.SetBounds(comboX, 38, comboW, 30);
-            _scan.SetBounds(scanX, 36, 130, 38);
+            _rootBox.SetBounds(Theme.Sx(24), Theme.Sx(42), rootW, Theme.Sx(24));
+            _browse.SetBounds(Theme.Sx(24) + rootW + Theme.Sx(8), Theme.Sx(38), Theme.Sx(72), Theme.Sx(30));
+            _minLabel.SetBounds(browseX + Theme.Sx(80), Theme.Sx(16), Theme.Sx(110), Theme.Sx(18));
+            _minBox.SetBounds(comboX, Theme.Sx(38), comboW, Theme.Sx(30));
+            _scan.SetBounds(scanX, Theme.Sx(36), Theme.Sx(130), Theme.Sx(38));
 
-            _list.SetBounds(pad, 104, w, Height - 104 - 78);
-            _empty.SetBounds(pad, 104, w, Height - 104 - 78);
-            _bottom.SetBounds(pad, Height - 70, w, 62);
-            _sum.SetBounds(4, 12, 460, 38);
-            _delete.SetBounds(w - 160, 8, 160, 42);
+            _list.SetBounds(pad, Theme.Sx(104), w, Height - Theme.Sx(104) - Theme.Sx(78));
+            _empty.SetBounds(pad, Theme.Sx(104), w, Height - Theme.Sx(104) - Theme.Sx(78));
+            _bottom.SetBounds(pad, Height - Theme.Sx(70), w, Theme.Sx(62));
+            _sum.SetBounds(Theme.Sx(4), Theme.Sx(12), Theme.Sx(460), Theme.Sx(38));
+            _delete.SetBounds(w - Theme.Sx(160), Theme.Sx(8), Theme.Sx(160), Theme.Sx(42));
         }
 
         protected override void OnResize(EventArgs eventargs)
@@ -273,7 +273,7 @@ namespace WiseClean.UI
 
         private int MeasureRow(int i)
         {
-            return _rows[i].Header ? 52 : 42;
+            return _rows[i].Header ? Theme.Sx(52) : Theme.Sx(42);
         }
 
         private void PaintRow(Graphics g, int index, Rectangle r)
@@ -282,10 +282,10 @@ namespace WiseClean.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             if (row.Header)
             {
-                Theme.FillRound(g, new Rectangle(r.X, r.Y + 6, r.Width, 40), 8, Theme.CardAlt());
-                Rectangle cb = new Rectangle(r.X + 18, r.Y + 17, 18, 18);
-                Theme.FillRound(g, cb, 5, row.Group.Selected ? Theme.Accent : Color.Transparent);
-                Theme.StrokeRound(g, cb, 5, row.Group.Selected ? Theme.Accent : Color.FromArgb(70, 78, 92), 1.6f);
+                Theme.FillRound(g, new Rectangle(r.X, r.Y + Theme.Sx(6), r.Width, Theme.Sx(40)), Theme.Sx(8), Theme.CardAlt());
+                Rectangle cb = new Rectangle(r.X + Theme.Sx(18), r.Y + Theme.Sx(17), Theme.Sx(18), Theme.Sx(18));
+                Theme.FillRound(g, cb, Theme.Sx(5), row.Group.Selected ? Theme.Accent : Color.Transparent);
+                Theme.StrokeRound(g, cb, Theme.Sx(5), row.Group.Selected ? Theme.Accent : Color.FromArgb(70, 78, 92), 1.6f);
                 if (row.Group.Selected)
                     Theme.DrawIcon(g, "\uE73E", new Font("Segoe MDL2 Assets", 8f), Color.FromArgb(9, 24, 16),
                         new Rectangle(cb.X, cb.Y, cb.Width, cb.Height));
@@ -293,41 +293,41 @@ namespace WiseClean.UI
                 string t = "重复 " + row.Group.Files.Count + " 份  ·  每个 " + Util.Size(row.Group.Size) +
                            "  ·  可释放 " + Util.Size(row.Group.Wasted);
                 TextRenderer.DrawText(g, t, Theme.FontBold, Theme.Text,
-                    new Rectangle(r.X + 48, r.Y + 6, r.Width - 80, 40),
+                    new Rectangle(r.X + Theme.Sx(48), r.Y + Theme.Sx(6), r.Width - Theme.Sx(80), Theme.Sx(40)),
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
             }
             else
             {
                 bool keep = row.Index == 0;
-                Rectangle box = new Rectangle(r.X + 48, r.Y + 6, r.Width - 60, 32);
+                Rectangle box = new Rectangle(r.X + Theme.Sx(48), r.Y + Theme.Sx(6), r.Width - Theme.Sx(60), Theme.Sx(32));
                 if (!keep)
                 {
-                    Rectangle cb = new Rectangle(r.X + 56, r.Y + 13, 16, 16);
-                    Theme.FillRound(g, cb, 4, row.Group.Selected ? Theme.Accent : Color.Transparent);
-                    Theme.StrokeRound(g, cb, 4, row.Group.Selected ? Theme.Accent : Color.FromArgb(66, 74, 88), 1.4f);
+                    Rectangle cb = new Rectangle(r.X + Theme.Sx(56), r.Y + Theme.Sx(13), Theme.Sx(16), Theme.Sx(16));
+                    Theme.FillRound(g, cb, Theme.Sx(4), row.Group.Selected ? Theme.Accent : Color.Transparent);
+                    Theme.StrokeRound(g, cb, Theme.Sx(4), row.Group.Selected ? Theme.Accent : Color.FromArgb(66, 74, 88), 1.4f);
                     if (row.Group.Selected)
                         Theme.DrawIcon(g, "\uE73E", new Font("Segoe MDL2 Assets", 7f), Color.FromArgb(9, 24, 16),
                             new Rectangle(cb.X, cb.Y, cb.Width, cb.Height));
                 }
-                int tx = r.X + 84;
+                int tx = r.X + Theme.Sx(84);
                 if (keep)
                 {
-                    Rectangle chip = new Rectangle(r.X + 56, r.Y + 11, 46, 20);
-                    Theme.FillRound(g, chip, 10, Theme.Alpha(Theme.Accent, 30));
+                    Rectangle chip = new Rectangle(r.X + Theme.Sx(56), r.Y + Theme.Sx(11), Theme.Sx(46), Theme.Sx(20));
+                    Theme.FillRound(g, chip, Theme.Sx(10), Theme.Alpha(Theme.Accent, 30));
                     TextRenderer.DrawText(g, "保留", Theme.FontSmall, Theme.Accent, chip,
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-                    tx = r.X + 112;
+                    tx = r.X + Theme.Sx(112);
                 }
 
                 string path = row.File;
                 TextRenderer.DrawText(g, path, Theme.FontBase, keep ? Theme.Text : Theme.Blend(Theme.Text, Theme.TextDim, 0.35),
-                    new Rectangle(tx, r.Y + 6, r.Width - tx - 160, 18),
+                    new Rectangle(tx, r.Y + Theme.Sx(6), r.Width - tx - Theme.Sx(160), Theme.Sx(18)),
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
 
                 string time = string.Empty;
                 try { time = Util.Time(File.GetLastWriteTime(row.File)); } catch { }
                 TextRenderer.DrawText(g, time, Theme.FontSmall, Theme.TextFaint,
-                    new Rectangle(tx, r.Y + 22, r.Width - tx - 160, 16),
+                    new Rectangle(tx, r.Y + Theme.Sx(22), r.Width - tx - Theme.Sx(160), Theme.Sx(16)),
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             }
         }
